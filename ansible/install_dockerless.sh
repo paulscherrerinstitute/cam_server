@@ -56,6 +56,15 @@ rm -r ./lib
 rm -r ./info
 
 
+#TODO: install from sources
+#sudo dnf install hdf5-devel
+#tar xf bitshuffle-0.3.5-noomp.tar.gz
+#sudo cp -r bitshuffle-0.3.5-noomp /usr/local/src
+#cd /usr/local/src/bitshuffle-0.3.5-noomp
+#sudo CFLAGS="-O3" CXXFLAGS="-O3" /opt/python/bin/python -m pip install --index-url=https://pypi.psi.ch/simple .
+
+
+
 # Create bin files
 cat > /opt/python/bin/python << EOF
 #!/bin/bash
