@@ -193,37 +193,49 @@ def on_message_sent():
 
 statistics = None
 
+
+stats_total_bytes = 0
+stats_frame_count = 0
+
 def update_statistics(sender, total_bytes_or_increment=0, frame_count=0, frame_shape = None, forwarder = None):
+    global stats_total_bytes, stats_frame_count
+
     if statistics is None:
         return
     now = time.time()
     timespan = now - statistics.timestamp
-    try:
-        statistics.header_changes = sender.header_changes
-    except:
-        statistics.header_changes = -1
-    statistics.update_timestamp = time.localtime()
+
     if total_bytes_or_increment<=0:
         increment = -total_bytes_or_increment
-        statistics.total_bytes = statistics.total_bytes+increment
+        stats_total_bytes = stats_total_bytes+increment
     else:
-        increment = total_bytes_or_increment - statistics.total_bytes
-        statistics.total_bytes = total_bytes_or_increment
-    statistics.rx_count = statistics.rx_count + frame_count
-    statistics._frame_count = statistics._frame_count + frame_count
-    if statistics.num_clients >= 0: #Multiprocessed
-        statistics.clients = statistics.num_clients
+        increment = total_bytes_or_increment - stats_total_bytes
+        stats_total_bytes = total_bytes_or_increment
+    stats_frame_count = stats_frame_count + frame_count
+
     if timespan > 1.0:
+        statistics.update_timestamp = time.localtime()
+        statistics.total_bytes = stats_total_bytes
+        statistics.rx_count = statistics.rx_count + stats_frame_count
+        frame_count = stats_frame_count
+        stats_total_bytes, stats_frame_count = 0, 0
+        try:
+            statistics.header_changes = sender.header_changes
+        except:
+            statistics.header_changes = -1
+        if statistics.num_clients >= 0:  # Multiprocessed
+            statistics.clients = statistics.num_clients
+
         received_bytes = statistics.total_bytes - statistics._last_proc_total_bytes
         statistics._last_proc_total_bytes = statistics.total_bytes
         if statistics.num_clients < 0: #Not multiprocessed
-            statistics.clients = get_clients(sender)
             if forwarder:
-                statistics.clients = str(statistics.clients) + " + " + str(get_clients(forwarder))
+                statistics.clients = str(get_clients(sender)) + " + " + str(get_clients(forwarder))
+            else:
+                statistics.clients = get_clients(sender)
         statistics.throughput = (received_bytes / timespan) if (timespan > 0) else None
         statistics.frame_shape = frame_shape
-        statistics.frame_rate = (statistics._frame_count / timespan) if (timespan > 0) else 0
-        statistics._frame_count = 0
+        statistics.frame_rate = (frame_count / timespan) if (timespan > 0) else 0
         statistics.tx_rate = ((statistics.tx_count - statistics._tx_count) / timespan) if (timespan > 0) else 0
         statistics._tx_count = statistics.tx_count
         statistics.timestamp = now
@@ -576,6 +588,10 @@ def create_thread_pvs(pv_names):
     with epics_lock:
         if (_thread_pvs is not None) and (threading.get_ident() in _thread_pvs.keys()):
             pvs = _thread_pvs[threading.get_ident()]
+            cached_names = list(pvs.keys())
+            requested_names = list(pv_names)
+            if requested_names != cached_names:
+                raise RuntimeError("create_thread_pvs() can only be called once per thread with the same PV names.")
             for name, pv in pvs.items():
                 if not pv.connected:
                     pass # Must manage reconnection?

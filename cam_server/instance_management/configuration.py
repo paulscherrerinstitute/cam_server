@@ -28,11 +28,10 @@ class ConfigFileStorage(object):
         be used.
         """
 
-        if len(config_folder) > 1 and config_folder[-1] == '/':
-            config_folder = config_folder[:-1]
-
         if not config_folder:
             config_folder = config.DEFAULT_CAMERA_CONFIG_FOLDER
+        if len(config_folder) > 1 and config_folder[-1] == '/':
+            config_folder = config_folder[:-1]
         self.config_folder = config_folder
 
     def get_available_configs(self):
@@ -414,6 +413,14 @@ class BackgroundImageManager(object):
         numpy.save(background_filename, image)
 
         return background_name
+
+    def clear_background(self, background_name):
+            try:
+                background_filename = os.path.join(self.background_folder, background_name + ".npy")
+                os.remove(background_filename)
+                return True
+            except FileNotFoundError:
+                return False
 
     def get_cameras_with_background(self):
         cameras = set()

@@ -219,15 +219,17 @@ def slice_image(image, number_of_slices=1, vertical=False):
     :param vertical:            if vertical the axis to use is y, if not vertical the axis to use is x
     :return:
     """
+    if number_of_slices <= 0:
+        raise ValueError("Number of slices must be positive.")
 
     if vertical:
         image = image.T  # transpose
 
-    slice_size = image.shape[0] / number_of_slices
     slices = numpy.empty((number_of_slices, image.shape[1]))
 
+    bounds = numpy.linspace(0, image.shape[0], number_of_slices + 1, dtype=int)
     for i in range(number_of_slices):
-        slices[i] = image[i * slice_size:(i + 1) * slice_size, :].sum(0)
+        slices[i] = image[bounds[i]:bounds[i + 1], :].sum(0)
 
     return slices
 
@@ -375,7 +377,7 @@ def get_png_from_image(image_raw_bytes, scale=None, min_value=None, max_value=No
     """
     Generate an image from the provided camera.
     :param image_raw_bytes: Image bytes to turn into PNG
-    :param scale: Scale the image.
+    :param scale: Scale the image. Must be positive and less than or equal to 1.0.
     :param min_value: Min cutoff value.
     :param max_value: Max cutoff value.
     :param colormap_name: Colormap to use. See http://matplotlib.org/examples/color/colormaps_reference.html
@@ -385,8 +387,12 @@ def get_png_from_image(image_raw_bytes, scale=None, min_value=None, max_value=No
     image_raw_bytes = image_raw_bytes.astype("float64")
 
     if scale:
+        if scale <= 0 or scale > 1.0:
+            raise ValueError("Invalid scale value: " + str(scale))
         shape_0 = int(image_raw_bytes.shape[0] * scale)
         shape_1 = int(image_raw_bytes.shape[1] * scale)
+        if shape_0 <= 0 or shape_1 <= 0 :
+            raise ValueError("Output image size must be positive.")
         sh = shape_0, image_raw_bytes.shape[0] // shape_0, shape_1, image_raw_bytes.shape[1] // shape_1
         image_raw_bytes = image_raw_bytes.reshape(sh).mean(-1).mean(1)
 
@@ -404,8 +410,11 @@ def get_png_from_image(image_raw_bytes, scale=None, min_value=None, max_value=No
 
         # http://stackoverflow.com/questions/10965417/how-to-convert-numpy-array-to-pil-image-applying-matplotlib-colormap
         # normalize image to range 0.0-1.0
-        image_raw_bytes *= 1.0 / image_raw_bytes.max()
-
+        max_value = image_raw_bytes.max()
+        if max_value > 0:
+            image_raw_bytes *= 1.0 / max_value
+        else:
+            image_raw_bytes[:] = 0
         image = numpy.uint8(colormap(image_raw_bytes) * 255)
     except:
         raise ValueError("Unable to apply colormap '%s'. "

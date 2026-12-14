@@ -68,6 +68,9 @@ class ProxyClient(Client):
         :param configuration: Config to set, in dictionary format.
         :return: Actual applied config.
         """
+        if configuration is None:
+            raise ValueError("Configuration cannot be None")
+
         rest_endpoint = "/config"
 
         server_response = requests.post(self.api_address_format % rest_endpoint, json=configuration).json()

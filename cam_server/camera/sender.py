@@ -167,8 +167,8 @@ def process_bsread_camera(stop_event, statistics, parameter_queue, logs_queue, c
         def message_buffer_send_task(message_buffer, connections, stop_event, message_buffer_lock):
             nonlocal sender, exit_code
             _logger.info("Start message buffer send thread.")
-            sender = camera.create_sender(stop_event, port, True)
             message_buffer.last_pid = -1
+            sender = camera.create_sender(stop_event, port, True)
             last_tx_pid = -1
             interval = 1
             threshold = int(message_buffer.maxlen * camera.get_buffer_threshold())
@@ -180,8 +180,7 @@ def process_bsread_camera(stop_event, statistics, parameter_queue, logs_queue, c
                     with message_buffer_lock:
                         size=len(message_buffer)
                         if size > 0:
-                            pids = sorted(message_buffer.keys())
-                            pulse_id = pids[0]
+                            pulse_id = min(message_buffer)
                             if connections==1:
                                 message_buffer.last_pid = pulse_id
                                 tx = message_buffer.pop(pulse_id)
@@ -206,10 +205,10 @@ def process_bsread_camera(stop_event, statistics, parameter_queue, logs_queue, c
                                     else:
                                         _logger.info ("Changed interval: expecting %d - received %d: Pulse ID interval set to: %d." % (expected, pulse_id, interval))
                         last_tx_pid = pulse_id
-                    elif old_pid is not None:
-                        if debug:
-                            _logger.info("Removed ancient Pulse ID from queue: %d  - Last: %d." % (pulse_id, last_tx_pid))
-                    if size == 0:
+                    else:
+                        if old_pid is not None:
+                            if debug:
+                                _logger.info("Removed ancient Pulse ID from queue: %d  - Last: %d." % (pulse_id, last_tx_pid))
                         time.sleep(0.001)
                     #while not parameter_queue.empty():
                     #    new_parameters = parameter_queue.get()
@@ -219,7 +218,7 @@ def process_bsread_camera(stop_event, statistics, parameter_queue, logs_queue, c
                 _logger.info("stop_event set to send thread.")
             except Exception as e:
                 exit_code = 2
-                _logger.exception("Error on message buffer send thread: %s.")
+                _logger.exception("Error on message buffer send thread: %s." % (str(e)))
             finally:
                 stop_event.set()
                 camera.close_sender()
@@ -362,10 +361,9 @@ def process_bsread_camera(stop_event, statistics, parameter_queue, logs_queue, c
                 with stats_lock:
                     update_statistics(sender, sum(total_bytes), 1 if data else 0, frame_shape, camera.forwarder)
 
-                # In case of receiving error or timeout, the returned data is None.
                 if data is None:
-                    if buffered and camera.get_debug():
-                        _logger.info("Null data.")
+                    if buffered:
+                        _logger.debug("Camera stream receiving error or timeout")
                     return None
 
 
@@ -397,7 +395,7 @@ def process_bsread_camera(stop_event, statistics, parameter_queue, logs_queue, c
                 raise
 
         def receive_task(index, message_buffer, stop_event, message_buffer_lock, camera_stream, connections):
-            global exit_code
+            nonlocal exit_code
             _logger.info("Start receive thread %d." % (index, ))
             camera_stream.connect()
             if connections>1:

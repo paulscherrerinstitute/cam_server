@@ -6,6 +6,9 @@ from cam_server.pipeline.data_processing.functions import chunk_copy, binning
 _logger = getLogger(__name__)
 
 def transform_image(image, camera_config):
+    if not image.flags.writeable:
+        image = image.copy()
+
     by, bx = int(camera_config.parameters.get("binning_y", 1)), int(camera_config.parameters.get("binning_x", 1))
     bm = camera_config.parameters.get("binning_mean", False)
     if (by > 1) or (bx > 1):

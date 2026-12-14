@@ -76,19 +76,20 @@ class Camera:
 
     def get_geometry(self, roi=True):
         width, height = self.get_raw_geometry()
-        if self.camera_config.parameters.get("binning_y"):
-            height = int(height / self.camera_config.parameters.get("binning_y"))
-        if self.camera_config.parameters.get("binning_x"):
-            width = int(width / self.camera_config.parameters.get("binning_x"))
+        if (width is not None) and (height is not None):
+            if self.camera_config.parameters.get("binning_y"):
+                height = int(height / self.camera_config.parameters.get("binning_y"))
+            if self.camera_config.parameters.get("binning_x"):
+                width = int(width / self.camera_config.parameters.get("binning_x"))
 
-        rotate = self.camera_config.parameters["rotate"]
-        if rotate == 1 or rotate == 3:
-            # If rotating by 90 degree, height becomes width.
-            width, height = height, width
-        if roi and self.camera_config.parameters["roi"]:
-            offset_x, size_x, offset_y, size_y = self.camera_config.parameters["roi"]
-            offset_x, size_x, offset_y, size_y = int(offset_x), int(size_x), int(offset_y), int(size_y)
-            width, height = size_x, size_y
+            rotate = self.camera_config.parameters["rotate"]
+            if rotate == 1 or rotate == 3:
+                # If rotating by 90 degree, height becomes width.
+                width, height = height, width
+            if roi and self.camera_config.parameters["roi"]:
+                offset_x, size_x, offset_y, size_y = self.camera_config.parameters["roi"]
+                offset_x, size_x, offset_y, size_y = int(offset_x), int(size_x), int(offset_y), int(size_y)
+                width, height = size_x, size_y
         return width, height
 
     def get_name(self):
@@ -459,7 +460,7 @@ class Camera:
                     start = time.time()
                 image, timestamp, pulse_id = self.get_data()
                 frame_size = ((image.size * image.itemsize) if (image is not None) else 0)
-                frame_shape = str(y_size) + "x" + str(x_size) + "x" + str(image.itemsize)
+                frame_shape = None  if (image is None) else str(y_size) + "x" + str(x_size) + "x" + str(image.itemsize)
                 update_statistics(self.sender, -frame_size, 1 if (image is not None) else 0, frame_shape, self.forwarder)
 
                 # In case of receiving error or timeout, the returned data is None.
@@ -503,6 +504,7 @@ class Camera:
                         time.sleep(sleep)
 
         except Exception as e:
+            stop_event.set()
             _logger.exception("Error while processing camera stream: %s" % (str(e),))
 
         finally:

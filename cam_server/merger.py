@@ -120,7 +120,6 @@ class Merger():
                     #if pulse_id2: print ("Rec 2 ", pulse_id2, time.time()-start)
                 if (pulse_id1 is not None) and (pulse_id2 is not None) and (pulse_id1 == pulse_id2):
                     pulse_id, global_timestamp = pulse_id1, global_timestamp1
-                    pulse_id1, pulse_id2 = None, None
                     try:
                         data = OrderedDict()
                         if data1:
@@ -130,6 +129,8 @@ class Merger():
                     except Exception as e:
                         _logger.warning("Cannot merge pulse id : " + pulse_id1 + " - " + str(e))
                         continue
+                    finally:
+                        pulse_id1, pulse_id2 = None, None
                     #print("Merge ", pulse_id, time.time()-start)
                     #if self.lastpid:
                     #    if(self.lastpid+1) != pulse_id:

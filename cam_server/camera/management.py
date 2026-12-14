@@ -34,6 +34,7 @@ class CameraInstanceManager(InstanceManager):
         self.config_manager = config_manager
         self.user_scripts_manager = user_scripts_manager
         self.hostname = hostname
+        # Safe to clear background images when the worker starts because only run one worker per node.
         self.background_manager = TempBackgroundImageManager(clear=True)
         utils._user_scripts_manager = user_scripts_manager
 

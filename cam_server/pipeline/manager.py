@@ -50,7 +50,7 @@ class Manager(ProxyBase):
             host, port = get_host_port_from_stream_address(instances[camera]["host"])
             if not host.count(".") == 3: #If not IP, get only prefix
                 host= host.split(".")[0].lower()
-                local_names = ["127.0.0.1" "localhost"]
+                local_names = ["127.0.0.1", "localhost"]
                 local_host_name = socket.gethostname()
                 if local_host_name:
                     local_names.append(local_host_name.split(".")[0].lower())

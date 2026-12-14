@@ -22,12 +22,15 @@ class ProxyBase:
         self.update_timeout = update_timeout
         self.configuration, self.enabled_servers = self._parse_proxy_config(config_str)
         self.server_pool = [client_class(server, server_timeout) for server in self.get_enabled_servers()]
+        if len(self.server_pool) == 0:
+            raise Exception ( "Server pool is empty")
         self.default_server = self.server_pool[0]
         self.executor = ThreadPoolExecutor(len(self.server_pool))
 
         self.permanent_instances_file = self.get_config_folder() + "/permanent_instances.json"
         self.permanent_instances = {}
         self.permanent_instances_manager_timer = None
+        self.permanent_instances_started = False
         try:
             with open(self.permanent_instances_file ) as data_file:
                 self.set_permanent_instances(json.load(data_file))
@@ -647,7 +650,7 @@ class ProxyBase:
             ret["cpu"] = stats["cpu"]
             ret["memory"] = stats["memory"]
             ret["header_changes"] = stats["header_changes"]
-            ret["frame_shape"] = stats.get("frame_sape", None)
+            ret["frame_shape"] = stats.get("frame_shape", None)
             config = instances[name].get("config", None)
             if config is not None:
                 ret["mode"] = config.get("mode", self.get_default_mode(config))
@@ -775,15 +778,17 @@ class ProxyBase:
 
     def start_permanent_instances_manager(self):
         _logger.info("Starting permanent instance manager")
-
+        self.permanent_instances_started = True
         self.schedule_timer()
 
     def schedule_timer(self):
         if self.permanent_instances_manager_timer:
             self.permanent_instances_manager_timer.cancel()
-        self.permanent_instances_manager_timer = Timer(10, self.manage_permanent_instances)
-        self.permanent_instances_manager_timer.daemon = True
-        self.permanent_instances_manager_timer.start()
+        if self.permanent_instances_started:
+            self.permanent_instances_manager_timer = Timer(10, self.manage_permanent_instances)
+            self.permanent_instances_manager_timer.daemon = True
+            self.permanent_instances_manager_timer.start()
+
 
     def manage_permanent_instances(self):
         _logger.debug("Managing permanent instances")
@@ -807,7 +812,7 @@ class ProxyBase:
 
     def stop_permanent_instances_manager(self):
         _logger.info("Stopping permanent instance manager")
-
+        self.permanent_instances_started = False
         if self.permanent_instances_manager_timer:
             self.permanent_instances_manager_timer.cancel()
 

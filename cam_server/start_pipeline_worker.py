@@ -83,7 +83,7 @@ def main():
     if arguments.default_queue_size is not None:
         config.PIPELINE_DEFAULT_QUEUE_SIZE = int(arguments.default_queue_size)
     if arguments.default_block is not None:
-        config.PIPELINE_DEFAULT_BLOCK = bool(arguments.default_queue_size)
+        config.PIPELINE_DEFAULT_BLOCK = bool(arguments.default_block)
     if arguments.port_range is not None:
         [range_from, range_to] = arguments.port_range.split(":")
         arguments.port_range = [int(range_from), int(range_to)]

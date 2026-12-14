@@ -298,14 +298,13 @@ class InstanceWrapper:
         self.statistics.cpu = 0
         self.statistics.memory = 0
         self.statistics._process = None
-        self.statistics._frame_count = 0
         self.statistics.last_rcvd_timestamp = time.time()
 
 
         self.parameter_queue = multiprocessing.Queue()
-        #self.logs_queue = multiprocessing.Queue()
         self.manager=multiprocessing.Manager()
-        self.logs_queue=self.manager.list()
+        #self.logs_queue=self.manager.Queue(maxlen=config.INSTANCE_LOG_BUFFER_SIZE)
+        self.logs_queue = self.manager.list()
 
         self.last_start_time = None
 

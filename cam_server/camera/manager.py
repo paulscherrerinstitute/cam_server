@@ -8,10 +8,10 @@ _logger = logging.getLogger(__name__)
 
 class Manager(ProxyBase):
     def __init__(self, config_manager, background_manager, user_scripts_manager, config_str, client_timeout=None, update_timeout=None):
-        ProxyBase.__init__(self, config_manager, config_str,CamClient, client_timeout, update_timeout)
         self.user_scripts_manager = user_scripts_manager
         self.background_manager = background_manager
         utils._user_scripts_manager = user_scripts_manager
+        ProxyBase.__init__(self, config_manager, config_str,CamClient, client_timeout, update_timeout)
 
     def get_config_names(self):
         return self.get_camera_list()

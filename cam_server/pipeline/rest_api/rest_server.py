@@ -312,6 +312,9 @@ def register_rest_interface(app, instance_manager, interface_prefix=None):
 
         background_name = req["filename"]
         data = req['data']
+        if data is None:
+            instance_manager.background_manager.clear_background(background_name)
+            return {"state": "ok", "status": "Background cleared."}
         arr = numpy.array(data, dtype='uint16')
 
         instance_manager.background_manager.save_background(background_name, arr, False)

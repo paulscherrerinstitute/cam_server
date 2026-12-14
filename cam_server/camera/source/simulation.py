@@ -47,6 +47,8 @@ class CameraSimulation(CameraEpics):
         self.callback_functions = []
         self.simulation_thread = None
         self.simulation_stop_event = None
+        self.dead_pixels_size = [-1,-1]
+        self.dead_pixels = None
 
     def _generate_dead_pixels(self, number_of_dead_pixel):
         width_raw, height_raw = self.get_raw_geometry()
@@ -88,6 +90,10 @@ class CameraSimulation(CameraEpics):
             image += numpy.random.random((height_raw, width_raw)) * self.noise
 
         # Add dead pixels
+        if self.dead_pixels is None or self.shape != self.dead_pixels_size:
+            self.dead_pixels_size = self.shape
+            self.dead_pixels = self._generate_dead_pixels(self.number_of_dead_pixels)
+
         image += self.dead_pixels
 
         image.clip(0, 0.9, out=image)
@@ -119,9 +125,7 @@ class CameraSimulation(CameraEpics):
                     self.static = self.image_type in ["static_beam", "static_raw"]
                     size_x = self.camera_config.parameters.get("size_x", self.size_x)
                     size_y = self.camera_config.parameters.get("size_y", self.size_y)
-                    if self.shape != (size_y, size_x):
-                        self.shape = (size_y, size_x)
-                        self.dead_pixels = self._generate_dead_pixels(self.number_of_dead_pixels)
+                    self.shape = (size_y, size_x)
                     self.frame_rate = self.camera_config.parameters.get("frame_rate", self.frame_rate)
                     interval = 1.0 / self.frame_rate
 

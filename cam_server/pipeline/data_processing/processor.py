@@ -42,10 +42,12 @@ def process_image(image, pulse_id, timestamp, x_axis, y_axis, parameters, bsdata
     return_value["width"] = image.shape[1]
     return_value["height"] = image.shape[0]
 
-    # If set in background subtraction passive mode, it cannot be serialized
-    background_data = parameters.pop("background_data", None)
     # Needed for config traceability.
-    return_value["processing_parameters"] = json.dumps(parameters)
+    serializable_parameters = dict(parameters)
+    # If set in background subtraction passive mode, it cannot be serialized
+    serializable_parameters.pop("background_data", None)
+    return_value["processing_parameters"] = json.dumps(serializable_parameters)
+
     if parameters.get(PIPELINE_PROCESSING_ERROR, None):
         return_value["image"] = set_invalid_image(return_value["image"])
         return return_value
