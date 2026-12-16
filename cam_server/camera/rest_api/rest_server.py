@@ -64,6 +64,16 @@ def register_rest_interface(app, instance_manager, interface_prefix=None):
                 "status": "Camera groups.",
                 "groups": instance_manager.config_manager.get_camera_groups()}
 
+    @app.get(api_root_address + "/forwarding")
+    def get_forwarding():
+        """
+        Return a dictionary of groups name - list of cameras
+        :return:
+        """
+        return {"state": "ok",
+                "status": "Camera forwarding.",
+                "forwarding": instance_manager.config_manager.get_forwarding()}
+
     @app.get(api_root_address + "/<camera_name>")
     def get_instance_stream(camera_name):
         """

@@ -153,6 +153,13 @@ def create_sender(output_stream_port, stop_event):
             address, output_stream_port = get_host_port_from_stream_address(output_stream)
             address = "tcp://" + address
 
+        if pars["data_compression"] == "bitshuffle_lz4":
+            try:
+                import bitshuffle
+            except ImportError:
+                _logger.error("bitshuffle not found, cannot use bitshuffle_lz4 compression")
+                pars["data_compression"] = None
+
         sender = Sender(port=output_stream_port,
                         address=address,
                         conn_type=connect_type,

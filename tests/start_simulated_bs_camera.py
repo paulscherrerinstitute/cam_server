@@ -16,7 +16,7 @@ import multiprocessing
 from bsread import SUB, source
 from os import listdir
 
-from mflow import mflow, PUSH, sleep
+from mflow import mflow, PUSH
 from os.path import join, isfile
 
 stop_event = multiprocessing.Event()

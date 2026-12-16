@@ -58,6 +58,25 @@ class CameraConfigManager(object):
                 pass
         return camera_groups
 
+    def get_forwarding(self):
+        """
+        Retrieve camera forwarding configuration.
+        :return: Dictionary of group name: list of camera_names.
+        """
+        forwarding = {}
+        cameras = self.get_camera_list()
+        for name in cameras:
+            try:
+                cfg = self.config_provider.get_config(name)
+                forwarder_port = cfg.get("forwarder_port", None)
+                if forwarder_port:
+                    forwarder_enabled = cfg.get("forwarder_enabled", True)
+                    forwarding[name] = {"forwarder_port":forwarder_port, "forwarder_enabled":forwarder_enabled}
+            except:
+                pass
+        return forwarding
+
+
     def get_camera_config(self, camera_name):
         """
         Return the camera configuration.

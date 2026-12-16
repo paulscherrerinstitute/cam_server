@@ -231,11 +231,12 @@ class Camera:
     def _forward(self, image, pulse_id, timestamp, check_data=False):
         if self.forwarder is not None:
             if image is not None:
-                forward_data = {self.forwarder_stream_image_name: image}
-                if check_data:
-                    data_format = (image.shape, image.dtype) if isinstance(image, numpy.ndarray) else None
-                    _logger.info("Setting up forward stream with data format: %s at port %d." % (str(data_format), self.forwarder_port))
-                self.forwarder.send(data=forward_data, timestamp=timestamp, pulse_id=pulse_id, check_data=check_data)
+                if self.camera_config.get_configuration().get("forwarder_enabled", True):
+                    forward_data = {self.forwarder_stream_image_name: image}
+                    if check_data:
+                        data_format = (image.shape, image.dtype) if isinstance(image, numpy.ndarray) else None
+                        _logger.info("Setting up forward stream with data format: %s at port %d." % (str(data_format), self.forwarder_port))
+                    self.forwarder.send(data=forward_data, timestamp=timestamp, pulse_id=pulse_id, check_data=check_data)
 
     def _close_forwarder(self):
         if self.forwarder:

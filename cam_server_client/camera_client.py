@@ -44,6 +44,16 @@ class CamClient(InstanceManagementClient):
         server_response = requests.get(self.api_address_format % rest_endpoint, timeout=self.timeout).json()
         return self.validate_response(server_response)["groups"]
 
+    def get_forwarding(self):
+        """
+        Cameras groups.
+        :return: Dicionary camera name -> {forwarder_port, forwarder_enabled}
+        """
+        rest_endpoint = "/forwarding"
+
+        server_response = requests.get(self.api_address_format % rest_endpoint, timeout=self.timeout).json()
+        return self.validate_response(server_response)["forwarding"]
+
     def get_camera_config(self, camera_name):
         """
         Return the cam configuration.
