@@ -93,7 +93,7 @@ class PipelineConfigManager(object):
         for name in self.get_pipeline_list():
             try:
                 cfg = self.config_provider.get_config(name)
-                enabling[name] = cfg.get("enabled", True)
+                enabling[name] = cfg.get("output_enabled", True)
             except:
                 pass
         return enabling

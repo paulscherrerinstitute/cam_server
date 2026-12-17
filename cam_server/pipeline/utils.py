@@ -350,7 +350,7 @@ def init_pipeline_parameters(pipeline_config, parameter_queue =None, logs_queue=
             parameters["pid_range"] = None
 
     debug = parameters.get("debug", False)
-    enabled = parameters.get("enabled", True)
+    enabled = parameters.get("output_enabled", True)
     camera_timeout = parameters.get("camera_timeout", 10.0)
     pause = parameters.get("pause", False)
     pid_range = parameters.get("pid_range", None)
