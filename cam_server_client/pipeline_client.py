@@ -231,6 +231,16 @@ class PipelineClient(InstanceManagementClient):
         server_response = requests.get(self.api_address_format % rest_endpoint, timeout=self.timeout).json()
         return self.validate_response(server_response)["cameras"]
 
+    def get_enabling(self):
+        """
+        Cameras groups.
+        :return: Dictionary of unique permanent instance name -> enabled
+        """
+        rest_endpoint = "/enabling"
+
+        server_response = requests.get(self.api_address_format % rest_endpoint, timeout=self.timeout).json()
+        return self.validate_response(server_response)["enabling"]
+
     def get_instance_message(self, instance_id):
         """
         Get a single message from a stream instance.

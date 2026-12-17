@@ -80,6 +80,7 @@ last_sent_timestamp=0
 camera_name = None
 output_stream_port = 0
 pipeline_name = None
+enabled = True
 
 
 last_rcvd_timestamp = time.time()
@@ -296,12 +297,13 @@ def send(sender, data, timestamp, pulse_id):
                 sender.data_format = None
                 data = None
         if data:
-            sender.send(data=data, timestamp=timestamp, pulse_id=pulse_id, check_data=check_header)
             if check_header:
                 sender.header_changes=sender.header_changes+1
-            on_message_sent()
-            if sender.records:
-                check_records(sender)
+            if enabled:
+                sender.send(data=data, timestamp=timestamp, pulse_id=pulse_id, check_data=check_header)
+                on_message_sent()
+                if sender.records:
+                    check_records(sender)
     except Exception as ex:
         _logger.exception("Exception in the sender: " + str(ex) + ".%s" % get_log_tag())
         raise
@@ -313,7 +315,7 @@ def get_parameters():
 
 def init_pipeline_parameters(pipeline_config, parameter_queue =None, logs_queue=None, user_scripts_manager=None, post_processsing_function=None, port=None):
     global _parameters, _parameter_queue, _user_scripts_manager, _parameters_post_proc, _pipeline_config
-    global pause, pid_range, downsampling, downsampling_counter, function, debug, camera_timeout, stream_timeout, max_frame_rate, last_processed_timestamp, last_sent_timestamp
+    global pause, pid_range, downsampling, downsampling_counter, function, debug, camera_timeout, stream_timeout, max_frame_rate, last_processed_timestamp, last_sent_timestamp, enabled
     global camera_name, output_stream_port, pipeline_name
     camera_name = pipeline_config.get_camera_name()
     pipeline_name = pipeline_config.get_name()
@@ -348,6 +350,7 @@ def init_pipeline_parameters(pipeline_config, parameter_queue =None, logs_queue=
             parameters["pid_range"] = None
 
     debug = parameters.get("debug", False)
+    enabled = parameters.get("enabled", True)
     camera_timeout = parameters.get("camera_timeout", 10.0)
     pause = parameters.get("pause", False)
     pid_range = parameters.get("pid_range", None)

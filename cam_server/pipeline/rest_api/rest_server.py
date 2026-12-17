@@ -241,6 +241,15 @@ def register_rest_interface(app, instance_manager, interface_prefix=None):
                 "status": "List of available cameras.",
                 "cameras": instance_manager.cam_server_client.get_cameras()}
 
+    @app.get(api_root_address + "/enabling")
+    def get_enabling():
+        """
+        Return a dictionary of configured pipeline name -> enabled configuration
+        :return:
+        """
+        return {"state": "ok",
+                "status": "Pipeline enabling configuration.",
+                "enabling": instance_manager.config_manager.get_enabling()}
 
     @app.get(api_root_address + '/background/<background_name>/image')
     def get_background_image(background_name):

@@ -85,6 +85,18 @@ class PipelineConfigManager(object):
 
         self.config_provider.delete_config(pipeline_name)
 
+    def get_enabling(self):
+        """
+        :return: Dictionary of pipeline name -> enabled
+        """
+        enabling = {}
+        for name in self.get_pipeline_list():
+            try:
+                cfg = self.config_provider.get_config(name)
+                enabling[name] = cfg.get("enabled", True)
+            except:
+                pass
+        return enabling
 
 class PipelineConfig:
 
